@@ -1,13 +1,14 @@
+
 import biotite.structure as struc
 import biotite.structure.io as strucio
 import jax.numpy as jnp
-from typing import Tuple
-from synth_afm.constants import VDW_RADII, DEFAULT_ATOM_RADIUS
+
+from synth_afm.constants import DEFAULT_ATOM_RADIUS, VDW_RADII
 
 
 def load_coords_and_radii(
     file_path: str, filter_protein: bool = False
-) -> Tuple[jnp.ndarray, jnp.ndarray]:
+) -> tuple[jnp.ndarray, jnp.ndarray]:
     """
     Loads coordinates and assigns vdW radii from a PDB/mmCIF file.
 
