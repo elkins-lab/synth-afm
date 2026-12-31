@@ -1,6 +1,7 @@
+from typing import cast
+
 import jax
 import jax.numpy as jnp
-from typing import cast
 
 
 def simple_height_map_kernel(

@@ -1,6 +1,8 @@
+from typing import cast
+
 import jax
 import jax.numpy as jnp
-from typing import Optional, cast, Tuple
+
 from synth_afm.kernels import simple_height_map_kernel, tip_sample_height_map
 
 
@@ -12,11 +14,11 @@ class AFMSimulator:
     def __init__(
         self,
         pixel_size: float = 1.0,
-        grid_size: Tuple[int, int] = (64, 64),
+        grid_size: tuple[int, int] = (64, 64),
         tip_radius: float = 20.0,
         smoothness: float = 0.5,
         noise_level: float = 0.0,
-        substrate_tilt: Tuple[float, float] = (0.0, 0.0),
+        substrate_tilt: tuple[float, float] = (0.0, 0.0),
     ):
         """
         Initialize the AFM simulator.
@@ -48,9 +50,9 @@ class AFMSimulator:
     def scan(
         self,
         positions: jax.Array,
-        radii: Optional[jax.Array] = None,
+        radii: jax.Array | None = None,
         use_tip_dilation: bool = True,
-        key: Optional[jax.Array] = None,
+        key: jax.Array | None = None,
     ) -> jax.Array:
         """
         Generates a height map for the given atomic positions.
@@ -92,11 +94,11 @@ class AFMSimulator:
     def scan_movie(
         self,
         trajectory: jax.Array,
-        radii: Optional[jax.Array] = None,
+        radii: jax.Array | None = None,
         frames_per_second: float = 10.0,
-        trajectory_dt: Optional[float] = None,
+        trajectory_dt: float | None = None,
         use_tip_dilation: bool = True,
-        key: Optional[jax.Array] = None,
+        key: jax.Array | None = None,
     ) -> jax.Array:
         """
         Generates a movie of HS-AFM images from a coordinate trajectory.
@@ -128,7 +130,7 @@ class AFMSimulator:
         if trajectory_dt is None:
             trajectory_dt = 1.0 / frames_per_second
 
-        def _scan_one_frame(frame_idx: jax.Array, frame_key: Optional[jax.Array]) -> jax.Array:
+        def _scan_one_frame(frame_idx: jax.Array, frame_key: jax.Array | None) -> jax.Array:
             t_start_idx = frame_idx
 
             def _scan_one_column(y_idx: jax.Array) -> jax.Array:
@@ -149,7 +151,7 @@ class AFMSimulator:
                     res = simple_height_map_kernel(
                         trajectory[t_curr], radii, col_x, col_y, self.smoothness
                     )
-                return res[:, 0]
+                return cast(jax.Array, res[:, 0])
 
             img = jax.vmap(_scan_one_column)(jnp.arange(w)).T
 
@@ -170,7 +172,7 @@ class AFMSimulator:
         else:
             keys = jnp.zeros((t_steps, 2), dtype=jnp.uint32)  # Dummy keys
 
-        def _body_fn(carry: None, x: Tuple[jax.Array, jax.Array]) -> Tuple[None, jax.Array]:
+        def _body_fn(carry: None, x: tuple[jax.Array, jax.Array]) -> tuple[None, jax.Array]:
             idx, k = x
             # Use key if it's not a dummy (meaning key was provided or defaulted)
             actual_key = k if key is not None else None

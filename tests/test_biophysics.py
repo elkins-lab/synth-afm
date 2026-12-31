@@ -1,9 +1,11 @@
-import jax.numpy as jnp
 import os
 import pathlib
+
+import jax.numpy as jnp
+
+from synth_afm.constants import VDW_RADII
 from synth_afm.io import load_coords_and_radii
 from synth_afm.simulator import AFMSimulator
-from synth_afm.constants import VDW_RADII
 
 
 def test_vdw_radii_assignment() -> None:
@@ -72,4 +74,5 @@ def test_io_filter_protein(tmp_path: pathlib.Path) -> None:
         f.write(pdb_content)
 
     coords, radii = load_coords_and_radii(pdb_path, filter_protein=True)
+    assert radii.shape == (2,)
     assert coords.shape == (2, 3)
